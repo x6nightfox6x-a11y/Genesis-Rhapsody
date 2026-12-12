@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis-Rhapsody Encyclopedia</title>
+<link rel="preload" as="image" href="./assets/library-background.webp">
+<style>
+:root {
+  --bg:#05070c; --panel:#0c1119; --panel2:#101724; --border:#354258; --text:#f4f0e7; --muted:#c0bcc0;
+  --gold:#dcbd7b; --blue:#79c2ff; --red:#ff7e74; --violet:#b995ff; --green:#7fd0b2; --pink:#db9fff; --gray:#8e93a0;
+  --frame:rgba(204,169,107,.32);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#080809;color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-color:#080809;background-image:
+linear-gradient(90deg,rgba(5,6,9,.73),rgba(5,6,9,.38) 52%,rgba(5,6,9,.08) 92%),
+linear-gradient(180deg,rgba(5,6,9,.18),transparent 36%,rgba(5,6,9,.59)),
+url("./assets/library-background.webp");background-size:cover;background-position:center}
+.app{position:relative;z-index:1;max-width:2400px;margin:auto;padding:0 clamp(14px,1.4vw,32px) 32px}
+header{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:22px;min-height:clamp(234px,28svh,340px);padding:32px 8px 22px;margin-bottom:17px;border-bottom:1px solid var(--frame)}
+.brand{max-width:100%;text-shadow:0 2px 20px #000}
+.brand small{display:block;color:var(--gold);font-size:12px;letter-spacing:.23em;text-transform:uppercase;margin-bottom:10px}
+.brand h1{margin:0;font:600 clamp(36px,4.4vw,68px)/1.22 "Noto Serif CJK SC","Songti SC",SimSun,Georgia,serif;letter-spacing:.015em;overflow-wrap:anywhere}
+.brand p{margin:12px 0 0;color:#e0d8cc;font-size:16px;line-height:1.65;max-width:800px}
+.topnav{display:flex;gap:9px;flex-wrap:wrap}
+.navbtn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--frame);background:#131210e8;color:var(--text);min-height:49px;padding:8px 16px 8px 9px;border-radius:9px;cursor:pointer;font-size:16px}
+.nav-icon{display:inline-grid;place-items:center;flex:none;width:31px;height:31px;border:1px solid #4b453c;border-radius:7px;background:#0b0d13;color:var(--blue);font-size:18px;line-height:1;box-shadow:inset 0 0 12px rgba(121,194,255,.08)}
+.navbtn.active{border-color:var(--gold);background:#251f13;color:#fff3cc;box-shadow:0 0 20px rgba(220,189,123,.1)}
+.navbtn.active .nav-icon{border-color:var(--gold);color:#fff0bd;background:#1a160e;box-shadow:0 0 13px rgba(220,189,123,.2)}
+.navbtn[data-section="elements"] .nav-icon{color:var(--violet)}
+.navbtn.future .nav-icon{color:var(--muted)}
+.future{opacity:.46;cursor:not-allowed}
+.section{display:none}
+.section.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,22vw,370px);gap:16px;align-items:start}
+.card,.panel{min-width:0;border:1px solid var(--frame);background:rgba(8,11,17,.79);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0004}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--frame);font-size:14px;line-height:1.55;color:#d6d0c5;background:rgba(10,12,17,.82);flex-wrap:wrap}
+.toolbar>span{flex:1 1 340px;min-width:0}
+.viewport{height:clamp(740px,88svh,1120px);position:relative;overflow:hidden;touch-action:none;cursor:grab;background:
+radial-gradient(circle at center,rgba(255,255,255,.02),transparent 58%),
+linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px),
+linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px);
+background-size:auto,42px 42px,42px 42px}
+.viewport.dragging{cursor:grabbing}
+svg{width:100%;height:100%;display:block}
+.panel{padding:22px;align-self:start;background:rgba(10,12,17,.94);overflow-wrap:anywhere}
+.kicker{color:var(--gold);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.title{font-size:32px;line-height:1.25;font-weight:750;margin-top:8px}
+.enname{font-size:15px;color:var(--muted);margin-top:5px}
+.tag{display:inline-block;margin-top:12px;padding:5px 10px;border:1px solid var(--frame);border-radius:999px;background:#191710;font-size:13px;color:#e8d6ae}
+.details{display:grid;gap:18px;margin-top:21px}
+.label{color:#dec795;font-size:13px;margin-bottom:6px}
+.value{font-size:16px;line-height:1.75}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit}
+.actions button,.smallbtn,.chip{border:1px solid var(--border);background:#101521;color:var(--text);min-height:40px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.actions button:hover,.smallbtn:hover,.chip:hover{border-color:#66738a}
+button:focus-visible,.elem-controls input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.legend{display:flex;gap:9px 15px;flex-wrap:wrap;padding:13px 16px;border-top:1px solid var(--frame);font-size:13px;color:var(--muted);background:rgba(10,12,17,.82)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.note{margin-top:15px;font-size:12px;line-height:1.6;color:#a7a4a7;text-align:right}
+
+/* COSMIC */
+.cosmic-scene{display:none} .cosmic-scene.active{display:block}
+.sea-ring{fill:none;stroke:#6fd1b5;stroke-width:2.2;stroke-dasharray:12 10;opacity:.55;vector-effect:non-scaling-stroke}
+.cluster-ring{fill:rgba(32,43,66,.05);stroke:#7587aa;stroke-width:2.2;stroke-dasharray:10 12;opacity:.82;vector-effect:non-scaling-stroke}
+.orbit{fill:none;stroke:#44506a;stroke-width:1.4;stroke-dasharray:7 10;opacity:.42;vector-effect:non-scaling-stroke}
+.bridge{fill:none;stroke:#90a9d2;stroke-width:2.4;stroke-dasharray:8 6;opacity:.75;vector-effect:non-scaling-stroke}
+.bridge.glow{stroke:var(--gold);stroke-width:4;opacity:1;filter:drop-shadow(0 0 6px rgba(220,189,123,.66))}
+.dream-ring{fill:none;stroke:#d59fff;stroke-width:2.2;stroke-dasharray:3 9;opacity:.6;vector-effect:non-scaling-stroke}
+.meteor-track{fill:none;stroke:#d7cda3;stroke-width:2;stroke-dasharray:7 10;opacity:.46;filter:drop-shadow(0 0 5px rgba(214,209,168,.28));vector-effect:non-scaling-stroke}
+.void-halo{fill:url(#voidHalo);opacity:.72;filter:url(#voidBlur)}
+.void-shell{fill:none;stroke:#59677c;stroke-width:1.5;stroke-dasharray:4 9;opacity:.55;vector-effect:non-scaling-stroke}
+.void-disk-glow{fill:none;stroke:#8977c9;stroke-width:15;opacity:.24;filter:url(#voidBlur);vector-effect:non-scaling-stroke}
+.void-disk{fill:none;stroke:url(#accretionDisk);stroke-width:7;stroke-linecap:round;stroke-dasharray:14 7;opacity:.9;animation:accretionFlow 9s linear infinite;vector-effect:non-scaling-stroke}
+.void-rift{fill:url(#blackHoleCore);stroke:#06080d;stroke-width:7;filter:drop-shadow(0 0 10px rgba(0,0,0,.95));vector-effect:non-scaling-stroke}
+.void-lens{fill:none;stroke:#b9a8ff;stroke-width:2;opacity:.3;filter:drop-shadow(0 0 5px rgba(185,168,255,.8));vector-effect:non-scaling-stroke}
+.void-crack-glow{fill:none;stroke:#7460ac;stroke-width:16;stroke-linecap:round;opacity:.2;filter:url(#voidBlur);vector-effect:non-scaling-stroke}
+.void-crack{fill:none;stroke:url(#accretionDisk);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 7;animation:accretionFlow 11s linear infinite;filter:drop-shadow(0 0 7px rgba(185,168,255,.75));vector-effect:non-scaling-stroke}
+.cnode{cursor:pointer}
+.cnode circle{fill:#101622;stroke-width:3;vector-effect:non-scaling-stroke}
+.cnode text{pointer-events:none;text-anchor:middle;fill:var(--text);font-weight:760;font-size:18px;paint-order:stroke;stroke:#080b12;stroke-width:2px;stroke-linejoin:round}
+.cnode .en{fill:var(--muted);font-size:12px;font-weight:500}
+.cnode.known circle,.cnode.base circle{stroke:var(--blue)}
+.cnode.abyss circle{stroke:var(--red);fill:#171015}
+.cnode.unknown circle{stroke:var(--gray);stroke-dasharray:6 5}
+.cnode.dream circle{stroke:var(--pink)}
+.cnode.meteor circle{stroke:#d6d1a8;fill:#2b2415}
+.cnode.half circle{stroke:var(--violet)}
+.cnode.selected circle{stroke:var(--gold)!important;stroke-width:6;filter:drop-shadow(0 0 9px rgba(220,189,123,.9))}
+@keyframes accretionFlow{to{stroke-dashoffset:-84}}
+@media(prefers-reduced-motion:reduce){.void-disk{animation:none}}
+
+/* ELEMENT TREE */
+.elem-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;max-width:100%}
+.elem-controls input{min-width:0;width:240px;max-width:100%;min-height:42px;border:1px solid var(--border);background:#101521;color:var(--text);padding:9px 12px;border-radius:8px;font:inherit;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--frame);background:rgba(10,12,17,.72)}
+.chip.active{border-color:var(--gold);background:#251f13}
+.knowledge-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.knowledge-tab{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--frame);background:rgba(12,17,25,.94);color:var(--text);padding:13px 14px;border-radius:11px;cursor:pointer;overflow-wrap:anywhere}
+.knowledge-tab .kicon{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border:1px solid #3a465d;border-radius:10px;color:var(--violet);font-size:19px;background:#090d15}
+.knowledge-tab strong{font-size:16px}.knowledge-tab small{color:var(--muted);font-size:13px;margin-top:3px}
+.knowledge-tab:hover{border-color:#62708a;background:#111824}
+.knowledge-tab.active{border-color:var(--gold);background:#241f14;box-shadow:0 0 18px rgba(220,189,123,.1)}
+.knowledge-tab.active .kicon{border-color:var(--gold);color:#ffe8a8}
+.enode{cursor:pointer;transition:opacity .15s}
+.enode circle{fill:#101622;stroke-width:3;vector-effect:non-scaling-stroke}
+.enode text{fill:var(--text);text-anchor:middle;font-weight:720;font-size:13px;pointer-events:none}
+.enode .icon{font-size:19px;font-weight:500}.enode .node-name{font-size:12px;paint-order:stroke;stroke:#080b12;stroke-width:2px;stroke-linejoin:round}
+.enode .id{fill:var(--muted);font-size:11px;font-weight:500}
+.enode.root circle,.enode.group circle{stroke:#6c778c}
+.enode.element circle{stroke:var(--blue)} .enode.spirit circle{stroke:var(--violet)} .enode.special circle{stroke:var(--pink)} .enode.unknown circle{stroke:#e3b66f}
+.enode.compound circle{stroke:var(--green)} .enode.spiritCompound circle{stroke:#c8a6ff}
+.enode.magic circle{stroke:#76d7ff}.enode.blood circle{stroke:#ff668f}.enode.abyss circle{stroke:#9d7cff}.enode.learza circle{stroke:#4f8cff;fill:#0d1d35}
+.enode.selected circle,.enode.required circle{stroke:var(--gold)!important;stroke-width:5;filter:drop-shadow(0 0 8px rgba(220,189,123,.78))}
+.enode.dim{opacity:.14}
+.enode.search-hit circle{stroke:#fff!important;stroke-width:5;filter:drop-shadow(0 0 8px rgba(255,255,255,.72))}
+.eedge{fill:none;stroke:var(--border);stroke-width:2;opacity:.48;vector-effect:non-scaling-stroke}
+.eedge.focus,.fedge.focus{stroke:var(--gold);stroke-width:3.5;opacity:1;filter:drop-shadow(0 0 5px rgba(220,189,123,.6))}
+.fedge{fill:none;stroke:#8590a3;stroke-width:1.5;opacity:0;vector-effect:non-scaling-stroke}
+.fedge.all{opacity:.2}
+.formula-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px;background:rgba(8,11,17,.74)}
+.formula-item{border:1px solid var(--border);background:#0d121a;border-radius:10px;padding:13px;cursor:pointer;overflow-wrap:anywhere}
+.formula-item:hover{border-color:#657287}
+.formula-item.selected{border-color:var(--gold);background:#241f14}
+.formula-item strong{display:block;font-size:16px;margin-bottom:5px}
+.formula-item span{font-size:14px;color:var(--muted)}
+
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1fr)}.viewport{height:clamp(680px,85svh,950px)}.knowledge-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  #bg{background-position:70% center}
+  .app{padding:0 10px 24px}
+  header{min-height:0;padding:28px 5px 18px;gap:17px;margin-bottom:12px}
+  .brand h1{font-size:clamp(28px,7.8vw,40px)}
+  .brand small{font-size:10px;letter-spacing:.16em}
+  .brand p{font-size:15px;margin-top:9px}
+  .topnav{gap:7px}
+  .navbtn{min-height:44px;padding:7px 9px;gap:6px;font-size:14px}
+  .nav-icon{width:27px;height:27px;font-size:16px}
+  .layout{gap:12px}
+  .toolbar,.legend,.chips{padding:11px 12px}
+  .viewport{height:clamp(580px,72svh,680px)}
+  .panel{padding:19px}
+  .title{font-size:28px}
+  .formula-list{grid-template-columns:1fr;padding:12px}
+  .knowledge-tabs{display:flex;overflow-x:auto;padding:2px 2px 7px;scroll-snap-type:x proximity}
+  .knowledge-tab{flex:0 0 205px;scroll-snap-align:start}
+}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <small>Genesis-Rhapsody · Encyclopedia</small>
+      <h1>创世狂想曲 · 百科</h1>
+      <p>世界的结构、规则与机制档案。当前开放两大类，后续可直接追加物件与招式。</p>
+    </div>
+    <nav class="topnav" aria-label="百科分类">
+      <button class="navbtn active" data-section="cosmos"><span class="nav-icon" aria-hidden="true">◎</span><span>宇宙结构</span></button>
+      <button class="navbtn" data-section="elements"><span class="nav-icon" aria-hidden="true">✦</span><span>万象属性</span></button>
+      <button class="navbtn future" disabled title="以后添加"><span class="nav-icon" aria-hidden="true">◇</span><span>物件档案</span></button>
+      <button class="navbtn future" disabled title="以后添加"><span class="nav-icon" aria-hidden="true">⚔</span><span>招式解析</span></button>
+      <button class="navbtn" id="langToggle" aria-label="Switch language"><span class="nav-icon" aria-hidden="true">文</span><span>EN</span></button>
+    </nav>
+  </header>
+
+  <section id="cosmos" class="section active">
+    <div class="layout">
+      <section class="card">
+        <div class="toolbar">
+          <span id="cosmicToolbar">界海总览 · 点击“创世界”进入内部结构 · 流星环绕创世界与蚀渊界</span>
+          <div class="actions" style="margin-top:0">
+            <button id="seaView">界海总览</button>
+            <button id="innerView">创世界内部</button>
+          </div>
+        </div>
+        <div class="viewport" id="cosmicViewport">
+          <svg viewBox="0 0 1580 920" aria-label="Genesis 宇宙结构图">
+            <defs>
+              <radialGradient id="blackHoleCore">
+                <stop offset="0" stop-color="#000"/>
+                <stop offset=".65" stop-color="#010207"/>
+                <stop offset="1" stop-color="#151328"/>
+              </radialGradient>
+              <radialGradient id="voidHalo">
+                <stop offset="0" stop-color="#6650a1" stop-opacity=".55"/>
+                <stop offset=".46" stop-color="#28344f" stop-opacity=".25"/>
+                <stop offset="1" stop-color="#05070c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="accretionDisk">
+                <stop offset="0" stop-color="#53688c" stop-opacity=".18"/>
+                <stop offset=".28" stop-color="#b9a8ff"/>
+                <stop offset=".52" stop-color="#f1d7a5"/>
+                <stop offset=".76" stop-color="#7b64bb"/>
+                <stop offset="1" stop-color="#38475f" stop-opacity=".2"/>
+              </linearGradient>
+              <filter id="voidBlur" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="9"/>
+              </filter>
+            </defs>
+            <g id="seaScene" class="cosmic-scene active">
+              <ellipse class="sea-ring" cx="790" cy="460" rx="680" ry="380"/>
+              <text x="790" y="70" text-anchor="middle" fill="#bec8da" font-size="15" letter-spacing="3">SEA OF REALMS · COUNTLESS REALMS UNKNOWN</text>
+              <path class="meteor-track" d="M340 360 C360 105 720 20 1080 90 C1430 158 1510 420 1350 655 C1190 890 720 870 420 650 C285 550 270 445 340 360 Z"/>
+              <ellipse class="dream-ring" cx="245" cy="715" rx="128" ry="96"/>
+              <text x="245" y="588" text-anchor="middle" fill="#bec8da" font-size="14" letter-spacing="2">DREAM SYSTEM</text>
+              <g id="seaVoidLayer"></g>
+              <g id="seaNodes"></g>
+            </g>
+            <g id="innerScene" class="cosmic-scene">
+              <circle class="cluster-ring" cx="790" cy="455" r="300"/>
+              <text x="790" y="126" text-anchor="middle" fill="#bec8da" font-size="15" letter-spacing="2">GENESIS REALM · INTERNAL STRUCTURE</text>
+              <circle class="orbit" cx="790" cy="455" r="370"/>
+              <path id="cb1" class="bridge" d="M790 248 C738 300 738 340 790 342"/>
+              <path id="cb2" class="bridge" d="M790 500 C740 570 740 620 790 605"/>
+              <g id="innerNodes"></g>
+            </g>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--blue)"></i>已知大界 / 基础世界</span>
+          <span><i class="dot" style="background:var(--violet)"></i>灵界 BUG 半界</span>
+          <span><i class="dot" style="background:var(--red)"></i>蚀渊界</span>
+          <span><i class="dot" style="background:#d6d1a8"></i>流星残骸</span>
+          <span><i class="dot" style="background:var(--pink)"></i>梦境体系</span>
+          <span><i class="dot" style="background:#7764ad"></i>虚空裂缝 / 黑洞</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="kicker" id="cKicker">Realm File</div>
+        <div class="title" id="cName">创世界</div>
+        <div class="enname" id="cEn">Genesis Realm</div>
+        <div class="tag" id="cTag">已知大界</div>
+        <div class="details">
+          <div><div class="label">概要</div><div class="value" id="cSummary"></div></div>
+          <div><div class="label">详细说明</div><div class="value" id="cDetail"></div></div>
+        </div>
+        <div class="actions">
+          <button id="jumpInner">查看创世界内部</button>
+          <button id="jumpSea">返回界海</button>
+        </div>
+        <div class="note">宇宙结构版 V3.3 · 流星慢速双界环绕 / 虚空裂缝与黑洞</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="elements" class="section">
+    <nav class="knowledge-tabs" id="knowledgeTabs" role="tablist" aria-label="万象知识大类">
+      <button class="knowledge-tab active" data-tree="attribute" role="tab" aria-selected="true"><span class="kicon" aria-hidden="true">✦</span><strong>万象属性</strong><small>基础、特殊与复合属性</small></button>
+      <button class="knowledge-tab" data-tree="magic" role="tab" aria-selected="false"><span class="kicon" aria-hidden="true">♫</span><strong>属性发动逻辑</strong><small>咏唱、法则与施放</small></button>
+      <button class="knowledge-tab" data-tree="blood" role="tab" aria-selected="false"><span class="kicon" aria-hidden="true">🩸</span><strong>血源</strong><small>异化律与种族分支</small></button>
+      <button class="knowledge-tab" data-tree="abyss" role="tab" aria-selected="false"><span class="kicon" aria-hidden="true">⚙</span><strong>蚀渊科技</strong><small>方舟与裂渊武装</small></button>
+      <button class="knowledge-tab" data-tree="learza" role="tab" aria-selected="false"><span class="kicon" aria-hidden="true">⚗</span><strong>Learza 研究</strong><small>禁忌研究与兵备计划</small></button>
+    </nav>
+    <div class="layout">
+      <section class="card">
+        <div class="toolbar">
+          <span id="elemToolbar">万象属性百科 · 点击节点追踪前置公式</span>
+          <div class="elem-controls">
+            <input id="elemSearch" placeholder="搜索：冰 / 雷暴 / A15">
+            <button class="smallbtn" id="toggleDeps">显示全部依赖</button>
+          </div>
+        </div>
+        <div class="chips" id="elemChips">
+          <button class="chip active" data-focus="all">全部</button>
+          <button class="chip" data-focus="element">元素系</button>
+          <button class="chip" data-focus="spirit">灵能系</button>
+          <button class="chip" data-focus="compound">元素复合</button>
+          <button class="chip" data-focus="spiritCompound">灵能复合</button>
+          <button class="chip" data-focus="special">特殊 / 未知</button>
+        </div>
+        <div class="viewport" id="elemViewport">
+          <svg viewBox="0 0 1600 940" aria-label="万象属性百科元素树">
+            <g id="elemScene">
+              <g id="elemEdges"></g>
+              <g id="elemFormulaEdges"></g>
+              <g id="elemNodes"></g>
+            </g>
+          </svg>
+        </div>
+        <div class="formula-list" id="formulaList"></div>
+      </section>
+
+      <aside class="panel">
+        <div class="kicker" id="eId">A00 · T0</div>
+        <div class="title" id="eName">万象属性百科</div>
+        <div class="enname" id="eBranch">总论</div>
+        <div class="details">
+          <div><div class="label">前置节点</div><div class="value" id="eReq"></div></div>
+          <div><div class="label">公式 / 机制</div><div class="value" id="eFormula"></div></div>
+          <div><div class="label">解锁后开放</div><div class="value" id="eNext"></div></div>
+          <div><div class="label">关系依据</div><div class="value" id="eBasis"></div></div>
+        </div>
+        <div class="note">只显示目前已记录的公式，不补隐藏配方</div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script src="knowledge-tree-extra.js"></script>
+<script>
+let lang=localStorage.getItem('gr-language')==='en'?'en':'zh';
+const SEA=[{"id": "genesis", "name": "创世界", "en": "Genesis Realm", "type": "known", "x": 500, "y": 420, "r": 92, "tag": "已知大界", "summary": "界海中的一个已知大界。", "detail": "创世界只是界海中的其中一个界。其内部又包含神界、人界、魔界，以及作为灵能循环 BUG 副产物出现的灵界。大多数故事主线发生在这个界之中。"}, {"id": "abyss", "name": "蚀渊界", "en": "Eclipsed Abyss Realm", "type": "abyss", "x": 1305, "y": 230, "r": 78, "tag": "极远方崩塌界", "summary": "位于界海深处、离创世界极其遥远的衰败大界。", "detail": "蚀渊界并不靠近创世界，而是远在界海深处。邪神来自这里，并在漫长岁月中不断蚕食自己的故乡，使其陷入长期的污染、枯竭与崩塌。"}, {"id": "unk1", "name": "未知界 α", "en": "Unknown Realm α", "type": "unknown", "x": 975, "y": 655, "r": 58, "tag": "未知界", "summary": "界海中尚未被正式命名的界。", "detail": "界海中存在大量未知界。它们可能从未被创世界文明接触，也可能早已毁灭、封闭，或拥有完全不同的规则体系。"}, {"id": "unk2", "name": "未知界 β", "en": "Unknown Realm β", "type": "unknown", "x": 1075, "y": 125, "r": 50, "tag": "未知界", "summary": "界海深处的模糊界影。", "detail": "界海中“有多少界”，目前无人能知。已知世界的地图永远只是局部。"}, {"id": "unk3", "name": "未知界 γ", "en": "Unknown Realm γ", "type": "unknown", "x": 220, "y": 185, "r": 54, "tag": "未知界", "summary": "界海另一侧的未探明界域。", "detail": "这些未知界可能与创世界完全不同，甚至不共享相同的时间、生命或灵能规则。"}, {"id": "dream", "name": "梦境体系", "en": "Dream System", "type": "dream", "x": 245, "y": 715, "r": 74, "tag": "独立意识体系", "summary": "并非普通“界”，而是一套覆盖个体意识的独立系统。", "detail": "梦境不是创世界内部的一个地区，也不是界海中的普通界球。它更像覆盖生命意识的平行层。每个人都可能拥有属于自己的梦境空间，环境由记忆、欲望、恐惧与潜意识决定。"}, {"id": "meteor", "name": "流星残骸", "en": "Meteor Fragments", "type": "meteor", "x": 780, "y": 330, "r": 34, "tag": "漂移物", "summary": "在界海中大范围移动的残骸性物体。", "detail": "流星通常是某个界毁灭后分裂出来的物质残骸。它们并不固定停留在某一区域，而是会在界海中进行大范围漂移、穿梭，可能跨越多个界附近的空间，并携带过去世界的物质、力量、污染或遗迹。"}, {"id": "void", "name": "虚空现象", "en": "Void Anomalies", "type": "void", "x": 1180, "y": 510, "r": 72, "tag": "分布式异常", "summary": "以空间裂缝与黑洞两种形态散布在界海中的吞噬异常。", "detail": "虚空不是固定领土，而是到处都可能出现的宇宙异常：一部分撕开世界边界形成虚空裂缝，另一部分坍缩成类似黑洞的吞噬核心。它们正变得越来越多、越来越大，会侵蚀结构、物质、能量与界的边界。"}];
+const INNER=[{"id": "divine", "name": "神界", "en": "Divine Realm", "type": "base", "x": 790, "y": 185, "r": 64, "tag": "基础世界", "summary": "灵能循环的高阶归返端之一；规则与神性秩序的中心。", "detail": "神界是创世界内部的三大基础世界之一。它永悬高空，无黑夜，光照稳定，云海与圣域构成主要结构。神界也被视为灵能循环系统的高阶归返端之一。"}, {"id": "mortal", "name": "人界", "en": "Mortal Realm", "type": "base", "x": 790, "y": 420, "r": 78, "tag": "基础世界", "summary": "现实主舞台，大多数文明与剧情事件发生于此。", "detail": "人界是创世界内部的现实核心，也是神界、魔界与灵界力量投影、碰撞和战争的主要舞台。大陆、文明、历史、天梯、势力与主角故事，几乎都在这里展开。"}, {"id": "demonic", "name": "魔界", "en": "Demonic Realm", "type": "base", "x": 790, "y": 670, "r": 68, "tag": "基础世界", "summary": "侵蚀、吞噬与灾变主导的世界；灵能循环的另一端之一。", "detail": "魔界是创世界内部的三大基础世界之一。这里充满高温、熔岩、裂隙与灾变性爆发，也是灵能循环的另一端之一。其生态以侵蚀、吞噬与征服为核心。"}, {"id": "spirit", "name": "灵界", "en": "Spirit Realm / Bug Region", "type": "half", "x": 1100, "y": 455, "r": 62, "tag": "0.5 世界 / BUG", "summary": "灵能循环系统出错后形成的异常滞留层。", "detail": "灵界不是正常完整世界，而是灵能循环系统产生的 BUG。原本应该回流到神界或魔界的灵能与灵魂，没有顺利完成循环，大量灵魂因而挤留、滞留在这里，最终形成一个半存在结构（0.5 世界）。"}];
+const VOIDS=[{"kind":"blackhole","x":1030,"y":340,"rx":54,"ry":76,"rot":-8},{"kind":"rift","x":1280,"y":600,"rx":40,"ry":58,"rot":18},{"kind":"rift","x":640,"y":120,"rx":32,"ry":44,"rot":10},{"kind":"blackhole","x":350,"y":520,"rx":46,"ry":62,"rot":-20},{"kind":"rift","x":1450,"y":750,"rx":30,"ry":46,"rot":10},{"kind":"blackhole","x":830,"y":780,"rx":24,"ry":38,"rot":-14}];
+const ELEMENTS=[{"id": "A00", "name": "万象属性百科", "tier": "T0", "group": "root", "branch": "总论", "x": 800, "y": 90, "req": [], "formula": "世界属性体系根节点", "basis": "原树标题"}, {"id": "A10", "name": "元素系", "tier": "T1", "group": "group", "branch": "元素系", "x": 250, "y": 200, "req": ["A00"], "formula": "基础元素分类", "basis": "原树分组"}, {"id": "A20", "name": "灵能系", "tier": "T1", "group": "group", "branch": "灵能系", "x": 700, "y": 200, "req": ["A00"], "formula": "灵能属性分类", "basis": "原树分组"}, {"id": "A40", "name": "特殊系", "tier": "T1", "group": "group", "branch": "特殊系", "x": 1160, "y": 200, "req": ["A00"], "formula": "特殊属性分类", "basis": "原树分组"}, {"id": "A50", "name": "未知概念", "tier": "T1", "group": "group", "branch": "未知概念", "x": 1480, "y": 200, "req": ["A00"], "formula": "未知概念分类", "basis": "原树分组"}, {"id": "A11", "name": "风", "tier": "T2", "group": "element", "branch": "元素系", "x": 80, "y": 330, "req": ["A10"], "formula": "基础元素", "basis": "原树分组"}, {"id": "A12", "name": "火", "tier": "T2", "group": "element", "branch": "元素系", "x": 165, "y": 330, "req": ["A10"], "formula": "基础元素", "basis": "原树分组"}, {"id": "A13", "name": "水", "tier": "T2", "group": "element", "branch": "元素系", "x": 250, "y": 330, "req": ["A10"], "formula": "基础元素", "basis": "原树分组"}, {"id": "A14", "name": "土", "tier": "T2", "group": "element", "branch": "元素系", "x": 335, "y": 330, "req": ["A10"], "formula": "基础元素", "basis": "原树分组"}, {"id": "A15", "name": "雷", "tier": "T2", "group": "element", "branch": "元素系", "x": 420, "y": 330, "req": ["A10"], "formula": "基础元素", "basis": "原树分组"}, {"id": "A21", "name": "神", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 530, "y": 300, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A22", "name": "魔", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 615, "y": 300, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A23", "name": "灵", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 700, "y": 300, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A24", "name": "魂", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 785, "y": 300, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A25", "name": "光", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 870, "y": 300, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A26", "name": "暗", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 530, "y": 395, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A27", "name": "血源", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 615, "y": 395, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A28", "name": "混沌", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 700, "y": 395, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A29", "name": "生机", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 785, "y": 395, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A30", "name": "腐败", "tier": "T2", "group": "spirit", "branch": "灵能系", "x": 870, "y": 395, "req": ["A20"], "formula": "灵能属性", "basis": "原树分组"}, {"id": "A41", "name": "幻", "tier": "T2", "group": "special", "branch": "特殊系", "x": 1000, "y": 315, "req": ["A40"], "formula": "特殊属性", "basis": "原树分组"}, {"id": "A42", "name": "重力", "tier": "T2", "group": "special", "branch": "特殊系", "x": 1090, "y": 315, "req": ["A40"], "formula": "特殊属性", "basis": "原树分组"}, {"id": "A43", "name": "炼金", "tier": "T2", "group": "special", "branch": "特殊系", "x": 1180, "y": 315, "req": ["A40"], "formula": "特殊属性", "basis": "原树分组"}, {"id": "A44", "name": "时空", "tier": "T2", "group": "special", "branch": "特殊系", "x": 1270, "y": 315, "req": ["A40"], "formula": "特殊属性", "basis": "原树分组"}, {"id": "A45", "name": "觉醒", "tier": "T2", "group": "special", "branch": "特殊系", "x": 1360, "y": 315, "req": ["A40"], "formula": "特殊属性", "result": "突破界限 / 飞升成神", "basis": "原树分组"}, {"id": "A51", "name": "深渊", "tier": "T2", "group": "unknown", "branch": "未知概念", "x": 1460, "y": 315, "req": ["A50"], "formula": "未知概念", "basis": "原树分组"}, {"id": "A52", "name": "无限", "tier": "T2", "group": "unknown", "branch": "未知概念", "x": 1530, "y": 405, "req": ["A50"], "formula": "未知概念", "basis": "原树分组"}, {"id": "P00", "name": "复合元素", "tier": "T1", "group": "group", "branch": "元素复合", "x": 300, "y": 500, "req": ["A10"], "formula": "元素组合理论", "basis": "原树分组"}, {"id": "P01", "name": "热风", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 80, "y": 615, "req": ["P00", "A11", "A12"], "formula": "风 + 火 → 热风", "basis": "公式明确 + 原树分组"}, {"id": "P02", "name": "烟", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 190, "y": 615, "req": ["P00", "A11", "A12", "A14"], "formula": "风 + 火 + 土 → 烟", "basis": "公式明确 + 原树分组"}, {"id": "P03", "name": "灰", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 300, "y": 615, "req": ["P00", "A12", "A14"], "formula": "火 + 土 → 灰", "basis": "公式明确 + 原树分组"}, {"id": "P04", "name": "沙", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 410, "y": 615, "req": ["P00", "A11", "A14"], "formula": "风 + 土 → 沙", "basis": "公式明确 + 原树分组"}, {"id": "P05", "name": "雾", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 520, "y": 615, "req": ["P00", "A11", "A13"], "formula": "风 + 水 → 雾", "basis": "公式明确 + 原树分组"}, {"id": "P06", "name": "冰", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 80, "y": 725, "req": ["P00", "A13", "A11"], "formula": "水 + 风 → 冰", "basis": "公式明确 + 原树分组"}, {"id": "P07", "name": "蒸气", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 190, "y": 725, "req": ["P00", "A13", "A12"], "formula": "水 + 火 → 蒸气", "basis": "公式明确 + 原树分组"}, {"id": "P08", "name": "泥", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 300, "y": 725, "req": ["P00", "A13", "A14"], "formula": "水 + 土 → 泥", "basis": "公式明确 + 原树分组"}, {"id": "P09", "name": "岩浆", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 410, "y": 725, "req": ["P00", "A12", "A14", "A13"], "formula": "火 + 土 + 水 → 岩浆", "basis": "公式明确 + 原树分组"}, {"id": "P10", "name": "油", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 520, "y": 725, "req": ["P00", "A14", "A12", "A13"], "formula": "土 + 火 + 水 → 油", "basis": "公式明确 + 原树分组"}, {"id": "P11", "name": "爆", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 80, "y": 835, "req": ["P00", "A14", "A15", "A12"], "formula": "土 + 雷 + 火 → 爆", "basis": "公式明确 + 原树分组"}, {"id": "P12", "name": "雷暴", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 190, "y": 835, "req": ["P00", "A11", "A15", "A13"], "formula": "风 + 雷 + 水 → 雷暴", "basis": "公式明确 + 原树分组"}, {"id": "P13", "name": "沼", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 300, "y": 835, "req": ["P00", "A13", "A14", "A11"], "formula": "水 + 土 + 风 → 沼", "basis": "公式明确 + 原树分组"}, {"id": "P14", "name": "磁力", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 410, "y": 835, "req": ["P00", "A15", "A14"], "formula": "雷 + 土 → 磁力", "basis": "公式明确 + 原树分组"}, {"id": "P15", "name": "水导雷", "tier": "T3", "group": "compound", "branch": "元素复合", "x": 520, "y": 835, "req": ["P00", "A13", "A15"], "formula": "水 + 雷 → 水导雷", "basis": "公式明确 + 原树分组"}, {"id": "Q00", "name": "复合灵能逻辑", "tier": "T1", "group": "group", "branch": "灵能复合", "x": 890, "y": 510, "req": ["A10", "A20"], "formula": "元素系 + 灵能系", "basis": "原树分组"}, {"id": "Q01", "name": "神风", "tier": "T3", "group": "spiritCompound", "branch": "灵能复合", "x": 690, "y": 635, "req": ["Q00", "A21", "A11"], "formula": "神 + 风 → 神风", "basis": "公式明确 + 原树分组"}, {"id": "Q02", "name": "魔火", "tier": "T3", "group": "spiritCompound", "branch": "灵能复合", "x": 815, "y": 635, "req": ["Q00", "A22", "A12"], "formula": "魔 + 火 → 魔火", "basis": "公式明确 + 原树分组"}, {"id": "Q03", "name": "灵水", "tier": "T3", "group": "spiritCompound", "branch": "灵能复合", "x": 940, "y": 635, "req": ["Q00", "A23", "A13"], "formula": "灵 + 水 → 灵水", "basis": "公式明确 + 原树分组"}, {"id": "Q04", "name": "魂土", "tier": "T3", "group": "spiritCompound", "branch": "灵能复合", "x": 690, "y": 755, "req": ["Q00", "A24", "A14"], "formula": "魂 + 土 → 魂土", "basis": "公式明确 + 原树分组"}, {"id": "Q05", "name": "阳雷", "tier": "T3", "group": "spiritCompound", "branch": "灵能复合", "x": 815, "y": 755, "req": ["Q00", "A25", "A15"], "formula": "光 + 雷 → 阳雷", "basis": "公式明确 + 原树分组"}, {"id": "Q06", "name": "阴雷", "tier": "T3", "group": "spiritCompound", "branch": "灵能复合", "x": 940, "y": 755, "req": ["Q00", "A26", "A15"], "formula": "暗 + 雷 → 阴雷", "basis": "公式明确 + 原树分组"}];
+
+
+const COSMIC_EN={
+  genesis:{name:'Genesis Realm',tag:'Known Great Realm',summary:'One of the known great realms within the Sea of Realms.',detail:'The Genesis Realm is only one realm within the greater Sea. It contains the Divine, Mortal and Demonic Realms, plus the Spirit Realm—a half-world created by an error in the spiritual-energy cycle. Most of the main story unfolds here.'},
+  abyss:{name:'Eclipsed Abyss Realm',tag:'Distant Collapsing Realm',summary:'A decaying great realm far away in the depths of the Sea of Realms.',detail:'The Eclipsed Abyss Realm is extremely distant from the Genesis Realm. The Evil God came from here and gradually consumed its homeland, leaving it polluted, depleted and collapsing.'},
+  unk1:{name:'Unknown Realm α',tag:'Unknown Realm',summary:'A realm in the Sea that has not yet been formally named.',detail:'Countless unknown realms may never have met the civilizations of Genesis. Some may already be destroyed, sealed away or governed by entirely different laws.'},
+  unk2:{name:'Unknown Realm β',tag:'Unknown Realm',summary:'A blurred realm-shadow in the deep Sea of Realms.',detail:'No one knows how many realms exist. Every known map is only a fragment.'},
+  unk3:{name:'Unknown Realm γ',tag:'Unknown Realm',summary:'An unexplored realm on the far side of the Sea.',detail:'Unknown realms may not share the same laws of time, life or spiritual energy as Genesis.'},
+  dream:{name:'Dream System',tag:'Independent Consciousness System',summary:'Not an ordinary realm, but an independent system layered across individual consciousness.',detail:'Dreams are neither a territory inside Genesis nor a normal sphere in the Sea. Each person may possess a private dream-space shaped by memory, desire, fear and the subconscious.'},
+  meteor:{name:'Meteor Fragments',tag:'Drifting Remnants',summary:'Remnants that travel across a wide orbit in the Sea of Realms.',detail:'These fragments usually break away when a realm is destroyed. They drift around Genesis and the Eclipsed Abyss, carrying matter, power, pollution or relics from lost worlds.'},
+  void:{name:'Void Phenomena',tag:'Distributed Anomalies',summary:'Devouring anomalies scattered through the Sea as spatial rifts and black holes.',detail:'The Void is not a fixed territory. Some anomalies tear open world boundaries as rifts; others collapse into black-hole-like cores. They continue to grow and consume structure, matter, energy and realm boundaries.'},
+  divine:{name:'Divine Realm',tag:'Foundation World',summary:'A high-order return point in the spiritual-energy cycle and the center of divine order.',detail:'One of the three foundation worlds within Genesis. It hangs above the clouds without night and acts as a high-order return point for spiritual energy.'},
+  mortal:{name:'Mortal Realm',tag:'Foundation World',summary:'The central stage of reality, civilization and most recorded events.',detail:'The Mortal Realm is where the forces of the Divine, Demonic and Spirit Realms project, collide and wage war. Most continents, histories, factions and character stories unfold here.'},
+  demonic:{name:'Demonic Realm',tag:'Foundation World',summary:'A world governed by erosion, devouring and catastrophe.',detail:'One of the three foundation worlds within Genesis. Heat, lava, rifts and catastrophic eruptions dominate its ecology and culture.'},
+  spirit:{name:'Spirit Realm',tag:'0.5 World / Cycle Error',summary:'An abnormal holding layer created by a failure in the spiritual-energy cycle.',detail:'The Spirit Realm is not a complete world. Souls and energy that failed to return to the Divine or Demonic Realm accumulated here, forming a half-existing world.'}
+};
+const STRUCTURE_EN={'总论':'Overview','元素系':'Elements','灵能系':'Spiritual Energy','特殊系':'Special','未知概念':'Unknown Concepts','元素复合':'Compound Elements','灵能复合':'Composite Spirit Logic','魔法语法 · 总论':'Magic Syntax · Overview','属性发动逻辑':'Activation Logic','魔能语法':'Arcane Syntax','神能语法（白魔法）':'Divine Syntax (White Magic)','新语法':'New Syntax','施放方式':'Casting Methods','血源理论':'Blood Origin Theory','异化律':'Law of Mutation','蚀渊科技':'Abyss-Erosion Technology','虚空研究':'Void Research','黑物质技术':'Dark Matter Technology','Clavis研究':'Clavis Research','终焉兵备计划Ⅰ':'Endwar Arsenal Plan I','终焉兵备计划Ⅱ':'Endwar Arsenal Plan II','禁忌默示录':'Forbidden Apocalypse','禁忌种植学':'Forbidden Botany','禁忌炼金术':'Forbidden Alchemy','禁忌生物学':'Forbidden Biology','禁忌灵能学':'Forbidden Psionics','禁忌灵魂学':'Forbidden Soulcraft','跨学科融合':'Cross-disciplinary Fusion'};
+const TREE_LABEL_EN={attribute:'Universal Attributes',magic:'Activation Logic',blood:'Blood Origin',abyss:'Abyss-Erosion Tech',learza:'Learza Research'};
+const TREE_DESCS_EN={attribute:'Foundations, special and compound attributes',magic:'Chants, laws and casting',blood:'Mutation laws and race branches',abyss:'Arks and rift weapons',learza:'Forbidden studies and arsenal plans'};
+const ALL_TRANSLATION_NODES=[...ELEMENTS,...Object.values(window.KNOWLEDGE_TREE_SETS).flatMap(s=>s.nodes)];
+const TERM_EN=Object.fromEntries(ALL_TRANSLATION_NODES.map(n=>[n.name,window.NODE_EN?.[n.id]||n.name]).sort((a,b)=>b[0].length-a[0].length));
+function nodeName(n,short=false){
+  if(lang==='zh')return n.name;
+  const name=(short&&window.NODE_SHORT_EN?.[n.id])||window.NODE_EN?.[n.id]||n.name;
+  return short&&name.length>18?name.slice(0,17)+'…':name;
+}
+function translateFree(value){
+  if(lang==='zh'||!value)return value||'';
+  if(window.PHRASE_EN?.[value])return window.PHRASE_EN[value];
+  if(STRUCTURE_EN[value])return STRUCTURE_EN[value];
+  let out=String(value);
+  Object.entries(TERM_EN).forEach(([zh,en])=>{out=out.split(zh).join(en);});
+  return window.PHRASE_EN?.[out]||out;
+}
+function setText(selector,text){const el=document.querySelector(selector);if(el)el.textContent=text;}
+function setLegendText(scope,labels){document.querySelectorAll(scope+' .legend span').forEach((el,i)=>{if(el.lastChild)el.lastChild.nodeValue=labels[i]||el.lastChild.nodeValue;});}
+function updateCosmicLabels(list,selector){
+  const map=Object.fromEntries(list.map(n=>[n.id,n]));
+  document.querySelectorAll(selector+' .cnode').forEach(g=>{const n=map[g.dataset.id],tr=COSMIC_EN[g.dataset.id],main=g.querySelector('text:not(.en)'),sub=g.querySelector('.en');if(!n||!main||!sub)return;const label=lang==='en'?(tr?.name||n.en):n.name;main.textContent=label;main.style.fontSize=label.length>17?'12px':label.length>12?'15px':'18px';sub.textContent=lang==='en'?n.name:n.en;});
+}
+function applyLanguage(){
+  const en=lang==='en';document.documentElement.lang=en?'en':'zh-Hans';
+  setText('.brand h1',en?'Genesis Rhapsody · Encyclopedia':'创世狂想曲 · 百科');
+  setText('.brand p',en?'An archive of world structures, laws and mechanisms.':'世界的结构、规则与机制档案。当前开放两大类，后续可直接追加物件与招式。');
+  const mainNav=en?['Cosmic Structure','Universal Attributes','Item Archive','Technique Analysis']:['宇宙结构','万象属性','物件档案','招式解析'];
+  document.querySelectorAll('.navbtn').forEach((b,i)=>{if(i<4)b.querySelector('span:last-child').textContent=mainNav[i];});
+  document.querySelectorAll('.future').forEach(b=>b.title=en?'Coming later':'以后添加');
+  document.querySelector('#langToggle span:last-child').textContent=en?'中文':'EN';
+  const treeKeys=['attribute','magic','blood','abyss','learza'];
+  const treeZh=['万象属性','属性发动逻辑','血源','蚀渊科技','Learza 研究'];
+  const descZh=['基础、特殊与复合属性','咏唱、法则与施放','异化律与种族分支','方舟与裂渊武装','禁忌研究与兵备计划'];
+  document.querySelectorAll('.knowledge-tab').forEach((b,i)=>{b.querySelector('strong').textContent=en?TREE_LABEL_EN[treeKeys[i]]:treeZh[i];b.querySelector('small').textContent=en?TREE_DESCS_EN[treeKeys[i]]:descZh[i];});
+  setText('#seaView',en?'Sea Overview':'界海总览');setText('#innerView',en?'Inside Genesis':'创世界内部');
+  setText('#jumpInner',en?'View inside Genesis':'查看创世界内部');setText('#jumpSea',en?'Return to the Sea':'返回界海');
+  setLegendText('#cosmos',en?['Known / Foundation World','Spirit Realm: 0.5 World','Eclipsed Abyss Realm','Meteor Fragments','Dream System','Void Rift / Black Hole']:['已知大界 / 基础世界','灵界 BUG 半界','蚀渊界','流星残骸','梦境体系','虚空裂缝 / 黑洞']);
+  setText('#cosmos .note',en?'Cosmic Structure V3.3 · Slow dual-realm meteor orbit / Void rifts and black holes':'宇宙结构版 V3.3 · 流星慢速双界环绕 / 虚空裂缝与黑洞');
+  const chips=en?['All','Elements','Spiritual','Elemental Compounds','Spirit Compounds','Special / Unknown']:['全部','元素系','灵能系','元素复合','灵能复合','特殊 / 未知'];
+  document.querySelectorAll('#elemChips .chip').forEach((b,i)=>b.textContent=chips[i]);
+  const cLabels=en?['Summary','Details']:['概要','详细说明'];document.querySelectorAll('#cosmos .label').forEach((x,i)=>x.textContent=cLabels[i]);
+  const eLabels=en?['Prerequisites','Formula / Mechanism','Unlocks','Relationship Basis']:['前置节点','公式 / 机制','解锁后开放','关系依据'];document.querySelectorAll('#elements .label').forEach((x,i)=>x.textContent=eLabels[i]);
+  setText('#elements .note',en?'Only currently recorded formulas are shown; hidden recipes are not inferred.':'只显示目前已记录的公式，不补隐藏配方');
+  document.getElementById('toggleDeps').textContent=showAllDeps?(en?'Hide all dependencies':'隐藏全部依赖'):(en?'Show all dependencies':'显示全部依赖');
+  document.getElementById('elemSearch').placeholder=en?`Search ${TREE_LABEL_EN[activeTree]} nodes`:`搜索${TREE_SETS[activeTree].label}节点`;
+  document.getElementById('elemToolbar').textContent=en?`${TREE_LABEL_EN[activeTree]} · Select a node to trace all prerequisites`:`${TREE_SETS[activeTree].label} · 点击节点追踪全部前置关系`;
+  updateCosmicLabels(SEA,'#seaNodes');updateCosmicLabels(INNER,'#innerNodes');
+  buildElements();renderElementIndex();renderElements();
+  if(cosmicMode==='sea')showSea(document.querySelector('#seaNodes .selected')?.dataset.id||'genesis');
+  else showInner(document.querySelector('#innerNodes .selected')?.dataset.id||'mortal');
+}
+
+/* ---------- top category navigation ---------- */
+document.querySelectorAll('.navbtn[data-section]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.navbtn[data-section]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(btn.dataset.section).classList.add('active');
+  });
+});
+
+/* ---------- cosmic ---------- */
+const seaById=Object.fromEntries(SEA.map(r=>[r.id,r]));
+const innerById=Object.fromEntries(INNER.map(r=>[r.id,r]));
+const seaNodeG=document.getElementById('seaNodes');
+const innerNodeG=document.getElementById('innerNodes');
+const voidG=document.getElementById('seaVoidLayer');
+const seaScene=document.getElementById('seaScene');
+const innerScene=document.getElementById('innerScene');
+let cosmicMode='sea';
+
+VOIDS.forEach(v=>{
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('transform',`translate(${v.x} ${v.y}) rotate(${v.rot})`);
+  if(v.kind==='rift'){
+    const d=`M 0 ${-v.ry} C ${-v.rx*.7} ${-v.ry*.55}, ${v.rx*.55} ${-v.ry*.18}, ${-v.rx*.2} ${v.ry*.08} S ${v.rx*.7} ${v.ry*.55}, 0 ${v.ry}`;
+    const glow=document.createElementNS('http://www.w3.org/2000/svg','path');glow.setAttribute('class','void-crack-glow');glow.setAttribute('d',d);
+    const crack=document.createElementNS('http://www.w3.org/2000/svg','path');crack.setAttribute('class','void-crack');crack.setAttribute('d',d);
+    g.append(glow,crack);voidG.appendChild(g);return;
+  }
+  const halo=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  halo.setAttribute('class','void-halo'); halo.setAttribute('rx',v.rx+38); halo.setAttribute('ry',v.ry+38);
+  const s=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  s.setAttribute('class','void-shell'); s.setAttribute('rx',v.rx+22); s.setAttribute('ry',v.ry+28);
+  const glow=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  glow.setAttribute('class','void-disk-glow'); glow.setAttribute('rx',v.rx+34); glow.setAttribute('ry',Math.max(9,v.ry*.2));
+  const disk=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  disk.setAttribute('class','void-disk'); disk.setAttribute('rx',v.rx+34); disk.setAttribute('ry',Math.max(9,v.ry*.2));
+  const c=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  c.setAttribute('class','void-rift'); c.setAttribute('rx',v.rx*.7); c.setAttribute('ry',v.ry*.55);
+  const lens=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  lens.setAttribute('class','void-lens'); lens.setAttribute('rx',v.rx+14); lens.setAttribute('ry',v.ry*.72);
+  g.append(halo,s,glow,disk,c,lens); voidG.appendChild(g);
+});
+
+function buildCosmicNodes(list,group,handler){
+  list.forEach(r=>{
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','cnode '+r.type);
+    g.setAttribute('transform',r.id==='meteor'?'translate(0 0)':`translate(${r.x} ${r.y})`);
+    g.dataset.id=r.id;
+
+    if(r.id==='meteor'){
+      const motion=document.createElementNS('http://www.w3.org/2000/svg','animateMotion');
+      motion.setAttribute('path','M340 360 C360 105 720 20 1080 90 C1430 158 1510 420 1350 655 C1190 890 720 870 420 650 C285 550 270 445 340 360 Z');
+      motion.setAttribute('dur','42s'); motion.setAttribute('repeatCount','indefinite');
+      const tail=document.createElementNS('http://www.w3.org/2000/svg','path');
+      tail.setAttribute('d','M -58 18 C -25 8 -13 -2 2 0');
+      tail.setAttribute('stroke','#9d9575'); tail.setAttribute('stroke-width','6'); tail.setAttribute('stroke-linecap','round'); tail.setAttribute('fill','none'); tail.setAttribute('opacity','.58');
+      g.append(motion,tail);
+    }
+
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r',r.r); c.setAttribute('tabindex','0'); c.setAttribute('role','button'); c.setAttribute('aria-label',r.name);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('y','2'); t.textContent=r.name;
+    const e=document.createElementNS('http://www.w3.org/2000/svg','text'); e.setAttribute('class','en'); e.setAttribute('y','20'); e.textContent=r.en;
+    c.addEventListener('click',()=>handler(r.id));
+    c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();handler(r.id);}});
+    g.append(c,t,e); group.appendChild(g);
+  });
+}
+
+function setCosmicDetail(o,inner=false){
+  const tr=lang==='en'?COSMIC_EN[o.id]:null;
+  document.getElementById('cKicker').textContent=inner?'Genesis Internal File':'Realm File';
+  document.getElementById('cName').textContent=tr?.name||o.name;
+  document.getElementById('cEn').textContent=lang==='en'?o.name:o.en;
+  document.getElementById('cTag').textContent=tr?.tag||o.tag;
+  document.getElementById('cSummary').textContent=tr?.summary||o.summary;
+  document.getElementById('cDetail').textContent=tr?.detail||o.detail;
+}
+function showSea(id='genesis'){
+  cosmicMode='sea'; seaScene.classList.add('active'); innerScene.classList.remove('active');
+  document.getElementById('cosmicToolbar').textContent=lang==='en'?'Sea overview · Select Genesis to enter · Meteor fragments orbit Genesis and the Eclipsed Abyss':'界海总览 · 点击“创世界”进入内部结构 · 流星环绕创世界与蚀渊界';
+  document.querySelectorAll('#seaNodes .cnode').forEach(n=>n.classList.toggle('selected',n.dataset.id===id));
+  setCosmicDetail(seaById[id],false);
+}
+function showInner(id='mortal'){
+  cosmicMode='inner'; seaScene.classList.remove('active'); innerScene.classList.add('active');
+  document.getElementById('cosmicToolbar').textContent=lang==='en'?'Inside Genesis · Divine / Mortal / Demonic are foundation worlds · Spirit is a cycle-error half-world':'创世界内部结构 · 神 / 人 / 魔为基础世界 · 灵界为循环 BUG 半界';
+  document.querySelectorAll('#innerNodes .cnode').forEach(n=>n.classList.toggle('selected',n.dataset.id===id));
+  document.querySelectorAll('.bridge').forEach(b=>b.classList.remove('glow'));
+  if(id==='divine'||id==='mortal') document.getElementById('cb1').classList.add('glow');
+  if(id==='demonic'||id==='mortal') document.getElementById('cb2').classList.add('glow');
+  setCosmicDetail(innerById[id],true);
+}
+buildCosmicNodes(SEA,seaNodeG,id=>{ if(id==='genesis') showInner('mortal'); else showSea(id); });
+buildCosmicNodes(INNER,innerNodeG,showInner);
+document.getElementById('seaView').addEventListener('click',()=>showSea('genesis'));
+document.getElementById('innerView').addEventListener('click',()=>showInner('mortal'));
+document.getElementById('jumpInner').addEventListener('click',()=>showInner('mortal'));
+document.getElementById('jumpSea').addEventListener('click',()=>showSea('genesis'));
+showSea('genesis');
+
+/* ---------- element knowledge trees ---------- */
+const ATTRIBUTE_ELEMENTS=ELEMENTS.map(n=>({...n,req:[...n.req]}));
+const TREE_SETS={attribute:{label:'万象属性',width:1600,height:940,nodes:ATTRIBUTE_ELEMENTS},...window.KNOWLEDGE_TREE_SETS};
+let currentElements=[],byId={},children={},selected='A00',focus='all',showAllDeps=false,activeTree='attribute';
+const edgeG=document.getElementById('elemEdges'),fedgeG=document.getElementById('elemFormulaEdges'),nodeG=document.getElementById('elemNodes');
+const elemSvg=document.querySelector('#elemViewport svg'),elemScene=document.getElementById('elemScene'),elemViewport=document.getElementById('elemViewport');
+
+function hierarchyParent(n){return n.parent||(n.req.length?n.req[0]:null);}
+function curve(a,b){const my=(a.y+b.y)/2;return `M ${a.x} ${a.y+30} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y-30}`;}
+function fcurve(a,b,index=0,total=1){const endX=b.x+(index-(total-1)/2)*15,my=(a.y+b.y)/2;return `M ${a.x} ${a.y+30} C ${a.x} ${my-15}, ${endX} ${my+15}, ${endX} ${b.y-30}`;}
+function iconFor(n){return window.NODE_ICONS?.[n.id]||({root:'✦',group:'◈',element:'◆',spirit:'✧',compound:'✣',spiritCompound:'✤',magic:'♫',blood:'🩸',abyss:'⚙',learza:'⚗'}[n.group]||'•');}
+
+function buildElements(){
+  edgeG.replaceChildren();fedgeG.replaceChildren();nodeG.replaceChildren();
+  byId=Object.fromEntries(currentElements.map(n=>[n.id,n]));children={};
+  currentElements.forEach(n=>[...new Set([...(n.parent?[n.parent]:[]),...n.req])].forEach(r=>(children[r]??=[]).push(n.id)));
+  currentElements.forEach(n=>{
+    const pId=hierarchyParent(n);if(!pId||!byId[pId])return;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',curve(byId[pId],n));p.setAttribute('class','eedge');p.dataset.from=pId;p.dataset.to=n.id;edgeG.appendChild(p);
+  });
+  currentElements.forEach(n=>{
+    const refs=n.parent?n.req:n.req.slice(1);
+    refs.forEach((r,i)=>{
+      if(!byId[r])return;
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d',fcurve(byId[r],n,i,refs.length));p.setAttribute('class','fedge');p.dataset.from=r;p.dataset.to=n.id;fedgeG.appendChild(p);
+    });
+  });
+  currentElements.forEach(n=>{
+    const root=!n.parent&&n.req.length===0;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('transform',`translate(${n.x} ${n.y})`);g.setAttribute('class',`enode ${n.group}`);g.dataset.id=n.id;
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',root?38:n.tier==='T1'?34:29);c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label',n.name);
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','text');icon.setAttribute('class','icon');icon.setAttribute('y','-6');icon.textContent=iconFor(n);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','node-name');t.setAttribute('y','16');t.textContent=nodeName(n,true);
+    const s=document.createElementNS('http://www.w3.org/2000/svg','text');s.setAttribute('class','id');s.setAttribute('y',root?58:48);s.textContent=n.id;
+    c.addEventListener('click',()=>{selected=n.id;renderElements();});
+    c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selected=n.id;renderElements();}});
+    g.append(c,icon,t,s);nodeG.appendChild(g);
+  });
+}
+function ancestors(id,set=new Set()){const n=byId[id];if(!n)return set;[...new Set([...(n.parent?[n.parent]:[]),...n.req])].forEach(r=>{if(!set.has(r)){set.add(r);ancestors(r,set);}});return set;}
+function focusMatch(n){
+  if(activeTree!=='attribute'||focus==='all')return true;
+  if(focus==='special')return ['special','unknown'].includes(n.group)||['A40','A50','A00'].includes(n.id);
+  if(focus==='compound')return n.group==='compound'||['P00','A00','A10','A11','A12','A13','A14','A15'].includes(n.id);
+  if(focus==='spiritCompound')return n.group==='spiritCompound'||n.group==='element'||n.group==='spirit'||['A00','A10','A20','Q00'].includes(n.id);
+  return n.group===focus||n.branch.includes(focus==='element'?'元素系':'灵能系')||n.id==='A00';
+}
+function renderElements(){
+  const reqs=ancestors(selected);
+  document.querySelectorAll('.enode').forEach(g=>{const n=byId[g.dataset.id];g.classList.toggle('selected',g.dataset.id===selected);g.classList.toggle('required',reqs.has(g.dataset.id));g.classList.toggle('dim',!focusMatch(n));});
+  document.querySelectorAll('.eedge').forEach(p=>{const on=(p.dataset.to===selected||reqs.has(p.dataset.to))&&(p.dataset.from===selected||reqs.has(p.dataset.from));p.classList.toggle('focus',on);});
+  document.querySelectorAll('.fedge').forEach(p=>{p.classList.toggle('all',showAllDeps);p.classList.toggle('focus',p.dataset.to===selected);});
+  document.querySelectorAll('.formula-item').forEach(item=>item.classList.toggle('selected',item.dataset.id===selected));
+  const n=byId[selected];if(!n)return;
+  document.getElementById('eId').textContent=`${n.id} · ${n.tier}`;
+  document.getElementById('eName').textContent=`${iconFor(n)} ${nodeName(n)}`;
+  document.getElementById('eBranch').textContent=translateFree(n.branch);
+  const prereqs=[...new Set([...(n.parent?[n.parent]:[]),...n.req])];
+  document.getElementById('eReq').textContent=prereqs.length?prereqs.map(id=>byId[id]?nodeName(byId[id]):id).join(' + '):'ROOT';
+  document.getElementById('eFormula').textContent=translateFree(n.formula)+(n.result?`${lang==='en'?'; Result: ':'；结果：'}${translateFree(n.result)}`:'');
+  document.getElementById('eNext').textContent=(children[n.id]||[]).map(id=>byId[id]?nodeName(byId[id]):id).join('｜')||(lang==='en'?'No recorded follow-up':'暂无已记录后续');
+  document.getElementById('eBasis').textContent=translateFree(n.basis);
+}
+function renderElementIndex(){
+  document.getElementById('formulaList').innerHTML=currentElements.map(n=>`<div class="formula-item" data-id="${n.id}"><strong>${iconFor(n)} ${nodeName(n)}</strong><span>${translateFree(n.formula)}</span></div>`).join('');
+}
+function loadElementTree(key){
+  const set=TREE_SETS[key];if(!set)return;
+  activeTree=key;currentElements=set.nodes.map(n=>({...n,req:[...n.req]}));
+  elemSvg.setAttribute('viewBox',`0 0 ${set.width} ${set.height}`);
+  selected=currentElements[0].id;focus='all';showAllDeps=false;
+  document.getElementById('elemChips').style.display=key==='attribute'?'':'none';
+  document.getElementById('elemToolbar').textContent=lang==='en'?`${TREE_LABEL_EN[key]} · Select a node to trace all prerequisites`:`${set.label} · 点击节点追踪全部前置关系`;
+  document.getElementById('elemSearch').value='';
+  document.getElementById('elemSearch').placeholder=lang==='en'?`Search ${TREE_LABEL_EN[key]} nodes`:`搜索${set.label}节点`;
+  document.getElementById('toggleDeps').textContent=lang==='en'?'Show all dependencies':'显示全部依赖';
+  document.querySelectorAll('.chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.querySelectorAll('.knowledge-tab').forEach(b=>{const on=b.dataset.tree===key;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
+  elemViewport._resetPanZoom?.();
+  buildElements();renderElementIndex();renderElements();
+}
+document.getElementById('knowledgeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tree]');if(b)loadElementTree(b.dataset.tree);});
+document.getElementById('toggleDeps').addEventListener('click',e=>{showAllDeps=!showAllDeps;e.currentTarget.textContent=showAllDeps?(lang==='en'?'Hide all dependencies':'隐藏全部依赖'):(lang==='en'?'Show all dependencies':'显示全部依赖');renderElements();});
+document.getElementById('elemChips').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(!b)return;focus=b.dataset.focus;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderElements();});
+document.getElementById('elemSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.enode').forEach(g=>g.classList.remove('search-hit'));if(!q)return;const hits=currentElements.filter(n=>[n.name,nodeName(n),window.NODE_EN?.[n.id],n.id,n.formula,translateFree(n.formula),n.branch].some(v=>String(v||'').toLowerCase().includes(q)));hits.forEach(n=>nodeG.querySelector(`[data-id="${n.id}"]`)?.classList.add('search-hit'));if(hits.length===1){selected=hits[0].id;renderElements();}});
+document.getElementById('formulaList').addEventListener('click',e=>{const item=e.target.closest('[data-id]');if(item){selected=item.dataset.id;renderElements();}});
+document.getElementById('langToggle').addEventListener('click',()=>{lang=lang==='zh'?'en':'zh';localStorage.setItem('gr-language',lang);applyLanguage();});
+loadElementTree('attribute');
+applyLanguage();
+
+/* ---------- generic pan/zoom for both viewports ---------- */
+function enablePanZoom(viewport,sceneGetter){
+  let scale=1,tx=0,ty=0,drag=false,lx=0,ly=0;
+  function apply(){const scene=sceneGetter();scene.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);}
+  viewport._resetPanZoom=()=>{scale=1;tx=0;ty=0;apply();};
+  viewport.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.45,Math.min(2.2,scale*(e.deltaY<0?1.1:.9)));apply();},{passive:false});
+  viewport.addEventListener('pointerdown',e=>{if(e.target.closest('.cnode,.enode'))return;drag=true;lx=e.clientX;ly=e.clientY;viewport.classList.add('dragging');viewport.setPointerCapture(e.pointerId);});
+  viewport.addEventListener('pointermove',e=>{if(!drag)return;tx+=e.clientX-lx;ty+=e.clientY-ly;lx=e.clientX;ly=e.clientY;apply();});
+  viewport.addEventListener('pointerup',e=>{drag=false;viewport.classList.remove('dragging');try{viewport.releasePointerCapture(e.pointerId)}catch{}});
+}
+enablePanZoom(document.getElementById('cosmicViewport'),()=>cosmicMode==='sea'?seaScene:innerScene);
+enablePanZoom(document.getElementById('elemViewport'),()=>document.getElementById('elemScene'));
+
+</script>
+</body>
+</html>
