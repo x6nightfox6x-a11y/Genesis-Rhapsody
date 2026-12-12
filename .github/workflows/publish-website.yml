@@ -1,0 +1,64 @@
+name: Publish Genesis Rhapsody website
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', '.github/workflows/publish-website.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: genesis-rhapsody-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Restore and verify public images
+        run: node website/prepare-assets.mjs
+      - name: Keep a complete copy in site-public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          publish_dir=$(mktemp -d)
+          cp -a website/public/. "$publish_dir/"
+          cd "$publish_dir"
+          git init -b site-public
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          previous=$(git ls-remote --heads origin refs/heads/site-public | cut -f1)
+          if [ -n "$previous" ]; then git fetch --depth=1 origin refs/heads/site-public; fi
+          git add --all
+          tree=$(git write-tree)
+          if [ -n "$previous" ]; then
+            commit=$(printf 'Publish public website\n' | git commit-tree "$tree" -p "$previous")
+          else
+            commit=$(printf 'Publish public website\n' | git commit-tree "$tree")
+          fi
+          git update-ref refs/heads/site-public "$commit"
+          git push origin refs/heads/site-public
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: website/public
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
